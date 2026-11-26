@@ -20,4 +20,20 @@ export const levels = [
         end: [4, 0],
     },
 },
+
+{
+    title: 'Broken edges',
+    hint: '',
+    config: {
+        cols: 4,
+        rows: 4,
+        start: [0, 4],
+        end: [4, 0],
+        broken: [
+            [[0, 3], [1, 3]],
+            [[1, 2], [2, 2]],
+            [[3, 1], [3, 0]],
+        ],
+    },
+}
 ];

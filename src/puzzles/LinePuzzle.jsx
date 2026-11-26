@@ -5,6 +5,19 @@ const PAD = 40
 
 const same = (a, b) => a[0] === b[0] && a[1] === b[1]
 const adjacent = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1
+const edgeKey = (a, b) => [a, b].map((p) => p.join(',')).sort().join('|')
+const cutSegments = (x1, x2, y1, y2, gap = 14) => {
+    const len = Math.hypot(x2 - x1, y2 - y1)
+    const ux = (x2 - x1) / len
+    const uy = (y2 - y1) / len
+    const mx = (x1 + x2) / 2
+    const my = (y1 + y2) / 2
+    const h = gap / 2
+    return [
+    { x1, y1, x2: mx - ux * h, y2: my - uy * h },
+    { x1: mx + ux * h, y1: my + uy * h, x2, y2 }
+    ]
+}
 
 export default function LinePuzzle({ config, onSolved }) {
     const { cols, rows, start, end } = config
@@ -15,6 +28,8 @@ export default function LinePuzzle({ config, onSolved }) {
     const [path, setPath] = useState([])
     const [drawing, setDrawing] = useState(false)
     const [solved, setSolved] = useState(false)
+
+    const broken = new Set((config.broken ?? []).map(([a, b]) => edgeKey(a, b)))
 
     const toPoint = (e) => {
         const rect = svgRef.current.getBoundingClientRect()
@@ -51,7 +66,7 @@ export default function LinePuzzle({ config, onSolved }) {
 
         if (path.length > 1 && same(n, path[path.length - 2])) {
             setPath(path.slice(0, -1));
-        } else if (adjacent(head, n) && !path.some((p) => same(p, n))) {
+        } else if (adjacent(head, n) && !broken.has(edgeKey(head, n)) && !path.some((p) => same(p, n))) {
             setPath([...path, n])
         }
     }
@@ -90,9 +105,21 @@ export default function LinePuzzle({ config, onSolved }) {
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         >
+
         {edges.map(([a, b], i) => {
             const [x1, y1] = px(a);
             const [x2, y2] = px(b);
+
+            if (broken.has(edgeKey(a, b))) {
+                const [s1, s2] = cutSegments(x1, x2, y1, y2)
+                return(
+                    <g key={i}>
+                        <line {...s1} className="edge" />
+                        <line {...s2} className="edge" />
+                    </g>
+                )
+            }
+
             return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} className="edge" />
         })}
 
