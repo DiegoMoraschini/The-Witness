@@ -56,3 +56,47 @@ html, body, #root {
   max-height: 60vh;
   object-fit: contain;
 }
+
+.puzzle-slide {
+  justify-content: flex-start;
+  padding-top: 4rem;
+}
+
+.line-puzzle {
+  width: min(70vh, 90vw);
+  height: auto;
+  touch-action: none;
+  user-select: none;
+  cursor: pointer;
+}
+
+.edge {
+  stroke: #333;
+  stroke-width: 3;
+}
+
+.node {
+  fill: #555;
+}
+
+.start {
+  fill: #fff;
+}
+
+.exit {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+}
+
+.path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.line-puzzle.solved .path {
+  stroke: #ffd24a;
+}

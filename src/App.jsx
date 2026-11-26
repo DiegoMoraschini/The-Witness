@@ -1,18 +1,19 @@
 import { useState, useEffect } from 'react'
 import TitleSlide from './slides/TitleSlide'
-import CodePuzzle from './slides/CodePuzzle'
+import PuzzleSlide from './slides/PuzzleSlide'
 import EndSlide from './slides/EndSlide'
+import { levels } from './puzzles/levels'
 import "./App.css"
 
 const slides = [
   TitleSlide,
-  CodePuzzle,
+  ...levels.map((level) => (props) => <PuzzleSlide {...level} {...props} />),
   EndSlide
 ]
 
 export default function App() {
   const [current, setCurrent] = useState(0)
-  const [unlocked, setUnlocked] = useState(0)
+  const [unlocked, setUnlocked] = useState(1)
   const Slide = slides[current]
 
   const next = () => {
