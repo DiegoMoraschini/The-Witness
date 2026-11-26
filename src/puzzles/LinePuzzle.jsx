@@ -31,6 +31,9 @@ export default function LinePuzzle({ config, onSolved }) {
 
     const broken = new Set((config.broken ?? []).map(([a, b]) => edgeKey(a, b)))
 
+    const requiredNodes = config.dots ?? []
+    const requiredEdges = config.edgeDots ?? []
+
     const toPoint = (e) => {
         const rect = svgRef.current.getBoundingClientRect()
         return {
@@ -71,11 +74,23 @@ export default function LinePuzzle({ config, onSolved }) {
         }
     }
 
+    const allRequiredVisited = () => {
+        const visitedNodes = new Set(path.map((p) => p.join(',')))
+        const visitedEdges = new Set()
+        for (let i = 1; i < path.length; i++) {
+            visitedEdges.add(edgeKey(path[i - 1], path[i]))
+        }
+        return(
+            requiredNodes.every((n) => visitedNodes.has(n.join(','))) &&
+            requiredEdges.every(([a, b]) => visitedEdges.has(edgeKey(a, b)))
+        )
+    }
+
     const onPointerUp = () => {
         if (!drawing) return
         setDrawing(false)
         const head = path[path.length - 1]
-        if (head && same(head, end)) {
+        if (head && same(head, end) && allRequiredVisited()) {
             setSolved(true)
             onSolved?.()
         } else {
@@ -126,6 +141,25 @@ export default function LinePuzzle({ config, onSolved }) {
         {nodes.map((n) => {
             const [x, y] = px(n);
             return <circle key={n.join(',')} cx={x} cy={y} r={6} className="node" />
+        })}
+
+        {requiredNodes.map((n) => {
+            const [x, y] = px(n)
+            return <circle key={`n-${n.join(',')}`} cx={x} cy={y} r={9} className="must" />
+        })}
+
+        {requiredEdges.map(([a, b]) => {
+            const [x1, y1] = px(a);
+            const [x2, y2] = px(b);
+            return (
+                <circle
+                key={`e-${edgeKey(a, b)}`}
+                cx={(x1 + x2) / 2}
+                cy={(y1 + y2) / 2}
+                r={9}
+                className="must"
+                />
+            );
         })}
 
         {path.length > 1 && (
