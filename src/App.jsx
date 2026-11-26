@@ -1,22 +1,49 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import TitleSlide from './slides/TitleSlide'
+import CodePuzzle from './slides/CodePuzzle'
+import EndSlide from './slides/EndSlide'
 import "./App.css"
-import background from "./assets/ss_fabb0939200a1f2bbb40b775c8e07645f21dc44a.png"
 
-function App() {
+const slides = [
+  TitleSlide,
+  CodePuzzle,
+  EndSlide
+]
+
+export default function App() {
+  const [current, setCurrent] = useState(0)
+  const [unlocked, setUnlocked] = useState(0)
+  const Slide = slides[current]
+
+  const next = () => {
+    if (current < slides.length - 1 && current < unlocked) setCurrent(current + 1)
+  }
+  const prev = () => {
+    if (current > 0) setCurrent(current - 1)
+  }
+  const unlockNext = () => {
+    setUnlocked((u) => Math.max(u, current + 1))
+  }
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight' || e.key === ' ') next();
+      if (e.key === 'ArrowLeft') prev();
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
   return(
-  
-  <div style={{ 
-      backgroundImage: `url(${background})`, 
-      backgroundSize: 'cover',
-      backgroundPosition: 'center',
-      width: '100%',
-      height: '400px' 
-    }}>
-      <h1>Contenuto sopra lo sfondo</h1>
-    </div>
-  
-)
-  
-}
+    <div className="deck">
+      <Slide onSolved={unlockNext} />
 
-export default App
+      <nav className="controls">
+        <button onClick={prev} disabled={current === 0}>←</button>
+        <span>{current + 1} / {slides.length}</span>
+        <button onClick={next} disabled={current >= unlocked}>→</button>
+      </nav>
+    </div>
+  )
+}
