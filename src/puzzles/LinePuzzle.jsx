@@ -8,16 +8,16 @@ const adjacent = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1
 const edgeKey = (a, b) => [a, b].map((p) => p.join(',')).sort().join('|')
 
 const cutSegments = (x1, y1, x2, y2, gap = 14) => {
-  const len = Math.hypot(x2 - x1, y2 - y1)
-  const ux = (x2 - x1) / len
-  const uy = (y2 - y1) / len
-  const mx = (x1 + x2) / 2
-  const my = (y1 + y2) / 2
-  const h = gap / 2
-  return [
-    { x1, y1, x2: mx - ux * h, y2: my - uy * h },
-    { x1: mx + ux * h, y1: my + uy * h, x2, y2 },
-  ]
+    const len = Math.hypot(x2 - x1, y2 - y1)
+    const ux = (x2 - x1) / len
+    const uy = (y2 - y1) / len
+    const mx = (x1 + x2) / 2
+    const my = (y1 + y2) / 2
+    const h = gap / 2
+    return [
+        { x1, y1, x2: mx - ux * h, y2: my - uy * h },
+        { x1: mx + ux * h, y1: my + uy * h, x2, y2 },
+    ]
 }
 
 export default function LinePuzzle({ config, onSolved }) {
@@ -61,6 +61,12 @@ export default function LinePuzzle({ config, onSolved }) {
     const startX = PAD + start[0] * CELL
     const startY = PAD + start[1] * CELL
     if (Math.hypot(p.x - startX, p.y - startY) > CELL * 0.4) return
+
+    clearTimeout(timerRef.current)
+    setFailed(false)
+    setMissed([])
+    setMessage(' ')
+
     e.currentTarget.setPointerCapture(e.pointerId)
     setPath([start])
     setDrawing(true)
@@ -106,9 +112,10 @@ export default function LinePuzzle({ config, onSolved }) {
     setMissed(missingKeys)
     setFailed(true)
     timerRef.current = setTimeout(() => {
-      setMessage('')
-      setMissed([])
-      setFailed(false)
+        setPath([])
+        setMessage('')
+        setMissed([])
+        setFailed(false)
     }, 1500)
   }
 
@@ -118,14 +125,12 @@ export default function LinePuzzle({ config, onSolved }) {
     const head = path[path.length - 1]
 
     if (!head || !same(head, end)) {
-      setPath([])
       showFailure('The line has to reach the exit.')
       return
     }
 
     const missing = getMissing()
     if (missing.length > 0) {
-      setPath([])
       showFailure('You missed a required point.', missing)
       return
     }
