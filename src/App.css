@@ -104,3 +104,24 @@ html, body, #root {
 .must {
   fill: #ffd24a;
 }
+
+.feedback {
+  color: #ff8080;
+  min-height: 1.5rem;
+  margin-top: 0.5rem;
+}
+
+.line-puzzle.failed .path {
+  stroke: #ff4d4d;
+}
+
+.must.missed {
+  fill: #ff4d4d;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 0.4s ease-in-out 3;
+}
+
+@keyframes pulse {
+  50% { transform: scale(1.6); }
+}
