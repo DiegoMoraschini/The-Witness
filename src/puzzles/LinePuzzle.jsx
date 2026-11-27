@@ -223,5 +223,5 @@ export default function LinePuzzle({ config, onSolved }) {
       </svg>
       <p className="feedback">{message}</p>
     </>
-  );
+  )
 }
