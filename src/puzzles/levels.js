@@ -48,5 +48,24 @@ export const levels = [
         dots: [[2, 2]],
         edgeDots: [[[0, 1], [1, 1]]],
     },
+},
+
+{
+  title: 'Two colors',
+  hint: '',
+  config: {
+    cols: 4,
+    rows: 4,
+    starts: [[2, 4], [1, 4]],
+    ends: [[2, 0], [1, 0]],
+    squares: [
+      { at: [0, 0], color: 'black' },
+      { at: [1, 1], color: 'black' },
+      { at: [0, 3], color: 'black' },
+      { at: [3, 0], color: 'white' },
+      { at: [3, 2], color: 'white' },
+      { at: [2, 3], color: 'white' },
+    ],
+  },
 }
 ];

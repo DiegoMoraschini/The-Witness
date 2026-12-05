@@ -125,3 +125,15 @@ html, body, #root {
 @keyframes pulse {
   50% { transform: scale(1.6); }
 }
+
+.square.black {
+  fill: #151515;
+}
+
+.square.white {
+  fill: #f2f2f2;
+}
+
+.path.failed {
+  stroke: #ff4d4d;
+}
